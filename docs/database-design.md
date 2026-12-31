@@ -81,7 +81,6 @@ Stores the dates and times available for appointments.
 | appointment_date | DATE | NOT NULL | Date of appointment |
 | start_time | TIME | NOT NULL | Appointment starting time |
 | end_time | TIME | NOT NULL | Appointment ending time |
-| is_available | BOOLEAN | DEFAULT TRUE | Indicates whether the slot is available |
 | admin_id | INTEGER | Foreign Key | Administrator who created the slot |
 
 #### 3.4 Appointment Table
@@ -133,33 +132,44 @@ The database will apply constraints to maintain accurate and consistent informat
 - A slot cannot have more than one active booking.
 - Cancelled appointments should release their slots for future bookings.
 
+### 6. Data Integrity Rules
 
-### 6. Entity Relationship Diagram (ERD)
+The following rules will be applied to maintain data accuracy, consistency and reliability:
+
+1. Each student must have a unique student number and email address.
+2. Every appointment must be linked to an existing student.
+3. Every appointment must be linked to a valid appointment type and appointment slot.
+4. An appointment slot can only have one active booking at a time.
+5. Appointment status must be either Booked, Cancelled or Completed.
+6. When an appointment is cancelled, its time slot becomes available for another student.
+7. Cancelled appointments must remain in the database to preserve booking history.
+8. Administrator passwords must be securely stored using password hashing.
+9. Primary keys and foreign keys must be used to maintain database relationships.
+10. Required fields must not contain empty or NULL values.
+
+
+### 7. Entity Relationship Diagram (ERD)
 
 The Entity Relationship Diagram illustrates the structure of the database and shows how the different entities are connected through primary keys and foreign keys.
 
 ```mermaid
 erDiagram
-
-    STUDENT ||--o{ APPOINTMENT : makes
-
+STUDENT ||--o{ APPOINTMENT : makes
     APPOINTMENT_TYPE ||--o{ APPOINTMENT : categorises
-
     APPOINTMENT_SLOT ||--o{ APPOINTMENT : assigned_to
-
     ADMINISTRATOR ||--o{ APPOINTMENT_SLOT : creates
 
     STUDENT {
         INTEGER student_id PK
-        TEXT student_number
+        TEXT student_number UK
         TEXT full_name
-        TEXT email
+        TEXT email UK
         DATETIME created_at
     }
 
     APPOINTMENT_TYPE {
         INTEGER type_id PK
-        TEXT type_name
+        TEXT type_name UK
         TEXT description
     }
 
@@ -168,7 +178,6 @@ erDiagram
         DATE appointment_date
         TIME start_time
         TIME end_time
-        BOOLEAN is_available
         INTEGER admin_id FK
     }
 
@@ -177,7 +186,7 @@ erDiagram
         INTEGER student_id FK
         INTEGER type_id FK
         INTEGER slot_id FK
-        TEXT reference_code
+        TEXT reference_code UK
         TEXT status
         DATETIME created_at
     }
@@ -185,7 +194,7 @@ erDiagram
     ADMINISTRATOR {
         INTEGER admin_id PK
         TEXT full_name
-        TEXT email
+        TEXT email UK
         TEXT password_hash
     }
 ```
